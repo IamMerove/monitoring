@@ -1,74 +1,64 @@
-# Microservices Monitoring Stack (FastAPI / Streamlit / Prometheus)
+Markdown
+# 🛡️ Sentinel-ML : Infrastructure de Monitoring & IA
 
-Ce dépôt déploie une infrastructure conteneurisée permettant l'exposition, la collecte et la visualisation de métriques applicatives et système. La gestion des dépendances est assurée par **uv** pour garantir des builds rapides et une isolation stricte des environnements.
+![Status](https://img.shields.io/badge/Status-Operational-success?style=for-the-badge)
+![Docker](https://img.shields.io/badge/Docker-Enabled-blue?style=for-the-badge&logo=docker)
+![ML](https://img.shields.io/badge/Model-FastAPI_ML-orange?style=for-the-badge&logo=python)
 
-## Architecture des Composants
-
-### 1. API Backend (FastAPI)
-
-* **Finalité** : Traitement de données et exposition de points de contrôle.
-* **Interface** : Propose un point d'entrée pour la réception de données via formulaires.
-* **Observabilité** : Le point de terminaison `/metrics` expose l'état interne de l'application (CPU, RAM, compteurs de requêtes) au format OpenMetrics.
-
-### 2. Frontend de Contrôle (Streamlit)
-
-* **Finalité** : Interface de gestion et de test pour l'interaction avec l'API.
-* **Connectivité** : Communique exclusivement via le réseau virtuel Docker pour une isolation optimale.
-
-### 3. Collecte & Stockage (Prometheus)
-
-* **Scraping** : Récupère les données de l'API et du **Node Exporter** (métriques hôtes) toutes les 5 secondes.
+**Sentinel-ML** est un écosystème complet de mise en production d'une IA, conçu pour être robuste, auto-surveillé et économe en ressources (Optimisé pour 8GB RAM).
 
 ---
 
-## Adresses Réseaux et Accès
+## 🚀 Vue d'ensemble
+Ce projet ne se contente pas de faire une prédiction. Il déploie une "Armure de Surveillance" autour d'un modèle de Machine Learning pour garantir sa disponibilité 24/7.
 
-Accès aux services depuis la machine hôte :
-
-| Service | Point d'entrée Local | Point d'entrée Docker |
-| --- | --- | --- |
-| **API Backend** | `http://localhost:8080` | `http://api:8080` |
-| **Interface Frontend** | `http://localhost:8501` | `http://streamlit:8501` |
-| **SGBD Metrics (Prometheus)** | `http://localhost:9090` | `http://prometheus:9090` |
-| **Dashboard (Grafana)** | `http://localhost:3000` | `http://grafana:3000` |
-
-> **Note** : Un compteur (Counter) Prometheus n'est instancié dans la base de données qu'après son premier incrément. **Il est impératif de solliciter l'API via le Frontend ou la racine (`/`) plusieurs fois** pour que la métrique `app_requests_total` soit référencée par Prometheus.
+### 🏗️ L'Architecture (The Stack)
+* **Intelligence** : `FastAPI` + `Scikit-Learn` (Modèle de prédiction).
+* **Interface** : `Streamlit` (Frontend utilisateur intuitif).
+* **Collecte** : `Prometheus` (Récolte des constantes vitales du système).
+* **Visualisation** : `Grafana` (Tableaux de bord de performance en temps réel).
+* **Alerte** : `Uptime Kuma` + `Discord Webhook` (Notification instantanée en cas de panne).
 
 ---
 
-## Configuration de la Visualisation (Grafana)
+## 🛠️ Installation & Démarrage rapide
 
-### 1. Métriques Système (Node Exporter)
+1. **Préparer le cerveau (Le modèle)** :
+   ```bash
+   cd fastapi_app
+   python train_model.py
+Lancer l'armure :
+À la racine du projet, exécutez :
 
-L'analyse des ressources matérielles s'effectue via l'import d'un modèle communautaire :
+Bash
+docker compose up -d --build
+Accéder aux postes de contrôle :
 
-1. **Import** : Menu Dashboards > New > Import.
-2. **Identifiant** : Saisir l'ID **1860** (Load).
-3. **Source** : Sélectionner **Prometheus**.
-*La persistance des données est garantie par les volumes Docker montés sur `/var/lib/grafana`.*
+🖥️ Interface IA : http://localhost:8501
 
-### 2. Métriques Applicatives (FastAPI)
+⚙️ API (Docs) : http://localhost:8080/docs
 
-Pour visualiser le flux de requêtes :
+📊 Dashboard Grafana : http://localhost:3000 (Login: admin/admin)
 
-1. **Création** : New Dashboard > Add Visualization.
-2. **Source** : Prometheus.
-3. **Requête (Query)** : Saisir `app_requests_total` pour le cumulatif ou `rate(app_requests_total[1m])` pour le débit par seconde.
+🚨 Uptime Kuma : http://localhost:3001
 
----
+📊 Monitoring & Observabilité
+📈 Métriques suivies
+Requêtes HTTP : Nombre total de prédictions effectuées (app_requests_total).
 
-### Lancement de la stack
+Santé Système : Utilisation CPU et RAM par service via Node Exporter.
 
-Toute modification du `pyproject.toml` ou du code nécessite une reconstruction :
+Uptime : Disponibilité binaire et latence de réponse.
 
-```bash
-docker compose up --build
+🔔 Système d'Alerte
+Le projet intègre un Webhook Discord. Si l'API devient injoignable, une notification critique est envoyée immédiatement sur le serveur de supervision.
 
-```
+⚙️ Optimisation des ressources
+Le projet est configuré avec des limites strictes de ressources (Docker Deploy) pour garantir la stabilité sur des machines avec 8Go de RAM :
 
-### Journalisation
+API/Streamlit : Limités à 512Mo.
 
-Les logs persistants (gérés par Loguru) sont disponibles dans le répertoire racine `./logs/` pour l'audit et le debug.
+Monitoring : Limité à 256Mo par service.
 
----
-
+👤 Auteur
+Ton Nom / Prénom - Apprenti Artisan ML & DevOps
